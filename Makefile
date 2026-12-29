@@ -21,7 +21,7 @@ DEBUGGER_SOURCE := \
 	BreakPoints.c \
 	CPU_Log.c \
 	Logging.c \
-	mapping.c \
+	Mapping.c \
 	r4300i_Commands.c \
 	r4300i_Memory.c \
 	r4300i_Registers.c \
@@ -39,7 +39,7 @@ GENERAL_SOURCE := \
 	Win32Timer.c
 
 ZLIB_SOURCE := \
-	unzip.c \
+	UNZIP.c \
 	zip.c
 
 CPU_SOURCE := \
@@ -47,20 +47,20 @@ CPU_SOURCE := \
 	FlashRam.c \
 	Mempak.c \
 	Sram.c \
-	CPU.c \
-	DMA.c \
+	Cpu.c \
+	Dma.c \
 	Exception.c \
 	Interpreter_CPU.c \
 	Interpreter_Ops.c \
 	Memory.c \
-	pif.c \
+	Pif.c \
 	Recompiler_CPU.c \
 	Recompiler_Fpu_Ops.c \
 	Recompiler_Ops.c \
 	Registers.c \
-	rom.c \
+	Rom.c \
 	Sync_CPU.c \
-	TLB.c
+	Tlb.c
 
 PLUGIN_SOURCE := Plugin.c
 
@@ -93,9 +93,9 @@ endif
 
 OBJ_FILES := $(addprefix $(OBJ_DIR)/,$(addsuffix .obj,$(basename $(SOURCE_FILES)))) $(foreach file,$(RESOURCE_FILES),$(BUILD_DIR)/$(file:.rc=.rsc))
 
-CPP := cl.exe
-RSC := rc.exe
-LINK32 := link.exe
+CPP := cl
+RSC := rc
+LINK32 := link
 
 LIBRARIES := zlib113.lib htmlhelp.lib winmm.lib comctl32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib
 
@@ -114,11 +114,19 @@ else ifeq ($(TARGET),rel_ext)
   LINKER_FLAGS := $(LIBRARIES) /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"."
 endif
 
+ifeq ($(shell uname -s),Linux)
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
+else
 $(BIN_DIR):
 	mkdir $(subst /,\,$(BIN_DIR))
 
 $(OBJ_DIR):
 	mkdir $(subst /,\,$(OBJ_DIR))
+endif
 
 $(OBJ_DIR)/%.obj: %.c | $(OBJ_DIR)
 	$(V)$(CPP) $(CPP_FLAGS) $(LOCAL_CPP_FLAGS) /FR"$(OBJ_DIR)/$*.sbr" /Fd"$(OBJ_DIR)" /Fp"$(BUILD_DIR)/$(PROJECT_NAME).pch" /YX /Fo"$@" /c $<
@@ -134,5 +142,10 @@ $(EXE): $(OBJ_FILES) | $(BIN_DIR)
 
 all: $(EXE)
 
+ifeq ($(shell uname -s),Linux)
+clean:
+	rm -r "build"
+else
 clean:
 	rmdir /s /q "build"
+endif
