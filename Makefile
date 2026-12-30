@@ -6,11 +6,6 @@ PROJECT_NAME := Project64
 
 TARGET ?= rel
 $(eval $(call validate-option,TARGET,rel dbg rel_ext))
-ifeq      ($(TARGET),rel)
-  RELEASE := 1
-else ifeq ($(TARGET),rel_ext)
-  RELEASE := 1
-endif
 
 VERBOSE ?= 0
 ifeq ($(VERBOSE),0)
@@ -86,7 +81,7 @@ BIN_DIR := $(BUILD_DIR)/bin
 OBJ_DIR := $(BUILD_DIR)/obj
 EXE := $(BIN_DIR)/$(PROJECT_NAME).exe
 
-ifeq ($(RELEASE), 1)
+ifeq      ($(TARGET),rel)
   $(OBJ_DIR)/unzip.obj:  LOCAL_CPP_FLAGS := /Gd
   $(OBJ_DIR)/Plugin.obj: LOCAL_CPP_FLAGS := /Gd
 endif
@@ -100,16 +95,15 @@ LINK32 := link
 LIBRARIES := zlib113.lib htmlhelp.lib winmm.lib comctl32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib
 
 ifeq      ($(TARGET),rel)
-  CPP_FLAGS := /nologo /G6 /W3 /GX /O2 /I . /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /FR /YX /FD /c
+  CPP_FLAGS := /nologo /G6 /W3 /GX /O2 /I . /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /YX /FD /c
   RSC_FLAGS := /l 0xc09 /d "NDEBUG"
   LINKER_FLAGS := $(LIBRARIES) /nologo /subsystem:windows /machine:I386 /libpath:"."
 else ifeq ($(TARGET),dbg)
-  CPP_FLAGS := /nologo /W3 /Gm /GX /ZI /Od /I . /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /FR /FD /GZ /c
+  CPP_FLAGS := /nologo /W3 /Gm /GX /ZI /Od /I . /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /FD /GZ /c
   RSC_FLAGS := /l 0xc09 /i . /d "_DEBUG"
-  LINKER_FLAGS := $(LIBRARIES) /nologo /subsystem:windows /debug /machine:I386 /nodefaultlib:"libc" /pdbtype:sept /libpath:"."
+  LINKER_FLAGS := $(LIBRARIES) LIBCMTD.LIB /nologo /subsystem:windows /debug /machine:I386 /nodefaultlib:"libc" /pdbtype:sept /libpath:"."
 else ifeq ($(TARGET),rel_ext)
-  LOCAL_CPP_FLAGS ?= /Gr
-  CPP_FLAGS := /nologo /G6 /MT /W3 /O2 /Ob2 /I . /D "EXTERNAL_RELEASE" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /FR /YX /FD /c
+  CPP_FLAGS := /nologo /G6 /Gr /MT /W3 /O2 /Ob2 /I . /D "EXTERNAL_RELEASE" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /YX /FD /c
   RSC_FLAGS := /l 0xc09 /d "NDEBUG" /d "EXTERNAL_RELEASE"
   LINKER_FLAGS := $(LIBRARIES) /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"."
 endif
@@ -129,10 +123,10 @@ $(OBJ_DIR):
 endif
 
 $(OBJ_DIR)/%.obj: %.c | $(OBJ_DIR)
-	$(V)$(CPP) $(CPP_FLAGS) $(LOCAL_CPP_FLAGS) /FR"$(OBJ_DIR)/$*.sbr" /Fd"$(OBJ_DIR)" /Fp"$(BUILD_DIR)/$(PROJECT_NAME).pch" /YX /Fo"$@" /c $<
+	$(V)$(CPP) $(CPP_FLAGS) $(LOCAL_CPP_FLAGS) /FR"$(OBJ_DIR)/$*.sbr" /Fd"$(BUILD_DIR)/$(PROJECT_NAME).pdb" /Fp"$(BUILD_DIR)/$(PROJECT_NAME).pch" /Fo"$@" $<
 
 $(OBJ_DIR)/%.obj: %.cpp | $(OBJ_DIR)
-	$(V)$(CPP) $(CPP_FLAGS) $(LOCAL_CPP_FLAGS) /FR"$(OBJ_DIR)/$*.sbr" /Fd"$(OBJ_DIR)" /Fp"$(BUILD_DIR)/$(PROJECT_NAME).pch" /YX /Fo"$@" /c $<
+	$(V)$(CPP) $(CPP_FLAGS) $(LOCAL_CPP_FLAGS) /FR"$(OBJ_DIR)/$*.sbr" /Fd"$(BUILD_DIR)/$(PROJECT_NAME).pdb" /Fp"$(BUILD_DIR)/$(PROJECT_NAME).pch" /Fo"$@" $<
 
 $(BUILD_DIR)/%.rsc: %.rc
 	$(V)$(RSC) $(RSC_FLAGS) /Fo"$@" $<
