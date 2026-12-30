@@ -108,18 +108,18 @@ else ifeq ($(TARGET),rel_ext)
   LINKER_FLAGS := $(LIBRARIES) /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"."
 endif
 
-ifeq ($(shell uname -s),Linux)
-$(BIN_DIR):
-	mkdir -p $(BIN_DIR)
-
-$(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)
-else
+ifdef OS
 $(BIN_DIR):
 	mkdir $(subst /,\,$(BIN_DIR))
 
 $(OBJ_DIR):
 	mkdir $(subst /,\,$(OBJ_DIR))
+else
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
 endif
 
 $(OBJ_DIR)/%.obj: %.c | $(OBJ_DIR)
@@ -136,10 +136,10 @@ $(EXE): $(OBJ_FILES) | $(BIN_DIR)
 
 all: $(EXE)
 
-ifeq ($(shell uname -s),Linux)
-clean:
-	rm -r "build"
-else
+ifdef OS
 clean:
 	rmdir /s /q "build"
+else
+clean:
+	rm -r "build"
 endif
